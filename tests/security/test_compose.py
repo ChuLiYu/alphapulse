@@ -23,3 +23,11 @@ class ComposeSafetyTests(unittest.TestCase):
             self.assertIn("${" + secret + ":?", text)
             self.assertNotIn("${" + secret + ":-", text)
         self.assertNotIn("anonymous set download", text)
+
+    def test_ec2_user_data_requires_fernet_key(self):
+        text = (
+            Path(__file__).resolve().parents[2]
+            / "infra" / "terraform" / "modules" / "ec2" / "user_data.yaml"
+        ).read_text()
+        self.assertIn("$${AIRFLOW_FERNET_KEY:?", text)
+        self.assertNotIn("AIRFLOW_FERNET_KEY:-", text)
